@@ -9451,8 +9451,8 @@ html[data-theme="dark"] .phub-c.phub-t-dark { background: #000; box-shadow: 0 0 
   .phub-badge { position: absolute; right: 44px; top: 16px; margin: 0; }
 }
 /* uzun listede ekran dışındaki ürün kartları çizilmez (yüklü kalır, yaklaşınca anında çizilir) — telefon yorulmasın */
-.plist.pv2l > li { content-visibility: auto; contain-intrinsic-size: auto 420px; }
-.plist.pv2l:not(.pgrid) > li { contain-intrinsic-size: auto 132px; }
+.plist.pv2l > li { content-visibility: auto; contain-intrinsic-size: auto var(--win-ih, 420px); }
+.plist.pv2l:not(.pgrid) > li { contain-intrinsic-size: auto var(--win-ih, 132px); }
 /* 7.11.2026 (gece 5) açılış sayfası düzeltmeleri */
 /* resim türü: arka plan sadece 'bg' modunda */
 .phub-grid:not(.phub-m-bg) .phub-c::after { display: none; }

@@ -1052,7 +1052,10 @@ function WinUL({ className, items, render, resetKey }) {
     return () => { removeEventListener('scroll', onS, { capture: true }); removeEventListener('resize', onR); cancelAnimationFrame(st.raf); st.raf = 0; };
   });
   return (
-    <ul ref={ul} className={className + ' win'}>
+    // 30.11.2026: yukarı kaydırırken 'seke seke' gelme — geri gelen kartlar ekranın üstünde content-visibility ile çizilmeden
+    // tahmini boyda (420 px) duruyordu, gerçek kart 359 px → her satırda 61 px sıçrama (iPhone'da kaydırma çapası yok).
+    // Tahmini boy = ölçülen gerçek satır boyu.
+    <ul ref={ul} className={className + ' win'} style={st.rowH ? { '--win-ih': Math.round(st.rowH - st.gap) + 'px' } : undefined}>
       {chunks.map((ch, i) => {
         const h = live && !live.has(i) ? hOf(i, ch.length) : null;
         return h != null ? <li key={'g' + i} className="win-gap" data-i={i} aria-hidden="true" style={{ height: Math.max(0, h - st.gap) + 'px' }} /> : ch.map(render);
