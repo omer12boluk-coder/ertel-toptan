@@ -335,6 +335,13 @@ function PvBadge() {
 // açılış sayfası: ilk girişte zaten o gelir; başka sayfadan dönünce listede kalınır, sadece Ürünler'deyken tekrar Ürünler'e basınca açılış sayfasına dönülür
 // iPhone alışkanlığı: Ürünler'deyken 1. dokunuş listenin en üstüne kaydırır, en üstteyken 2. dokunuş açılış sayfasına döner
 const navGo = (k) => { if (k === 'katalog' && store.s.tab === 'katalog' && store.s.user?.role === 'public' && store.s.settings?.look?.prodHub && scrollY < 12) { hubSwap(() => store.set({ catalogGo: { hub: true } }), 'l'); return; } go(k); };
+const sbDark = { v: null };
+function sbResample() {
+  const r = document.documentElement;
+  const kick = () => { r.classList.add('sb-re'); void document.body.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('sb-re'))); };
+  // görünüm geçişi (daireden yayılma) bitince bir kez daha: geçiş sırasındaki anlık görüntü okunmuş olabilir
+  requestAnimationFrame(kick); setTimeout(kick, 750);
+}
 function useTheme() {
   const liteTick = useLowEndProbe();
   const isAdm = useStore((s) => s.user?.role === 'admin');
@@ -392,6 +399,10 @@ function useTheme() {
     // 6.11.2026 gece renkleri (look.night): 'graphite' (VARSAYILAN, yönetim panelinin koyu grafit renkleri) | 'copper' (eski Bakır gece)
     r.classList.toggle('nt-gr', dash && L.night !== 'copper');
     r.classList.toggle('th-apple', !!pub && (L.site || 'apple') === 'apple' && !effDark); // varsayılan Apple açık (5.11.2026, kullanıcı onayı)
+    // 30.11.2026 iPhone Safari (iOS 26) en üstteki şeridin rengini sabit arka plan katmanından (body::before) bir kez okuyup saklıyor →
+    // gece/gündüz değişince kaydırınca eski renk dönüyordu. Tema değişince katmanı bir kare söküp yeniden kurdururuz (Safari yeniden okur).
+    if (sbDark.v !== null && sbDark.v !== effDark) sbResample();
+    sbDark.v = effDark;
     document.title = seoTitle() || S.brand.appName;
   }, [S.brand, dev, pub, L.shopAccent, L.shopPrice, L.bg, L.cardR, L.logoTone, L.logoColor, L.botnav, L.site, L.night, L.width, L.edge, L.boxPat, L.bgFx, L.sound, L.lite, liteTick, isAdm, L.admin, JSON.stringify(L.style || null), JSON.stringify(L.keep || null), JSON.stringify(pk)]);
   // Telefonda yazı seçme / basılı tutma davranışı (Ayarlar > Online mağaza > Mobil dokunma seçenekleri)
