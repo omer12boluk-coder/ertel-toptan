@@ -336,6 +336,15 @@ function PvBadge() {
 // iPhone alışkanlığı: Ürünler'deyken 1. dokunuş listenin en üstüne kaydırır, en üstteyken 2. dokunuş açılış sayfasına döner
 const navGo = (k) => { if (k === 'katalog' && store.s.tab === 'katalog' && store.s.user?.role === 'public' && store.s.settings?.look?.prodHub && scrollY < 12) { hubSwap(() => store.set({ catalogGo: { hub: true } }), 'l'); return; } go(k); };
 const sbDark = { v: null };
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // sadece iPhone/iPad Safari'nin derdi
+function sbTint(on) {
+  let el = document.getElementById('sb-tint');
+  if (!on) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'sb-tint'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+  const h = getComputedStyle(document.documentElement).backgroundColor, b = getComputedStyle(document.body).backgroundColor;
+  const c = h && h !== 'rgba(0, 0, 0, 0)' && h !== 'transparent' ? h : b;
+  el.style.backgroundColor = c && c !== 'rgba(0, 0, 0, 0)' ? c : '';
+}
 function sbResample() {
   const r = document.documentElement;
   const kick = () => { r.classList.add('sb-re'); void document.body.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('sb-re'))); };
@@ -405,6 +414,9 @@ function useTheme() {
     // gece/gündüz değişince kaydırınca eski renk dönüyordu. Tema değişince katmanı bir kare söküp yeniden kurdururuz (Safari yeniden okur).
     if (sbDark.v !== null && sbDark.v !== effDark) sbResample();
     sbDark.v = effDark;
+    // 30.11.2026 (3) en üste düz renkli sabit şerit (#sb-tint, sayfa zemini rengi): Safari kaydırınca üst çubuğu bu katmanın rengine boyar
+    // (yoksa açılışta okuduğu rengi saklıyor). Geri: look.sbTint 'off'.
+    sbTint(pub && L.sbTint !== 'off' && IS_IOS);
     document.title = seoTitle() || S.brand.appName;
   }, [S.brand, dev, pub, L.shopAccent, L.shopPrice, L.bg, L.cardR, L.logoTone, L.logoColor, L.botnav, L.site, L.night, L.width, L.edge, L.boxPat, L.bgFx, L.sound, L.lite, liteTick, isAdm, L.admin, JSON.stringify(L.style || null), JSON.stringify(L.keep || null), JSON.stringify(pk)]);
   // Telefonda yazı seçme / basılı tutma davranışı (Ayarlar > Online mağaza > Mobil dokunma seçenekleri)
