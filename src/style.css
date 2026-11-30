@@ -11981,5 +11981,3 @@ html.em-bndk[data-theme=dark] .sh-hero::after { content: ""; position: absolute;
 
 /* 30.11.2026 iPhone Safari üst şerit rengi: tema değişince sabit arka plan katmanı bir kare sökülür (main.jsx sbResample) */
 html.sb-re body::before { display: none !important; }
-#sb-tint { position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 19; pointer-events: none; background: var(--bg); }
-@media (min-width: 900px) { #sb-tint { display: none; } }
