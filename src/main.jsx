@@ -340,7 +340,9 @@ function sbResample() {
   const r = document.documentElement;
   const kick = () => { r.classList.add('sb-re'); void document.body.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('sb-re'))); };
   // görünüm geçişi (daireden yayılma) bitince bir kez daha: geçiş sırasındaki anlık görüntü okunmuş olabilir
-  requestAnimationFrame(kick); setTimeout(kick, 750);
+  // 30.11.2026 (2) 0,75 sn 'çok geç' bulundu → geçiş boyunca sık sık + geçiş biter bitmez (ThemeButton t.finished)
+  requestAnimationFrame(kick); [90, 200, 330, 460].forEach((ms) => setTimeout(kick, ms));
+  window.__sbKick = kick;
 }
 function useTheme() {
   const liteTick = useLowEndProbe();
@@ -438,7 +440,7 @@ function ThemeButton() {
       : fx === 'curtain' ? [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }]
       : [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }];
     t.ready.then(() => R0.animate(kf, { duration: fx === 'fade' ? 420 : 560, easing: 'cubic-bezier(.33, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-    t.finished.finally(() => R0.classList.remove('vt-lite', 'vt-' + fx));
+    t.finished.finally(() => { R0.classList.remove('vt-lite', 'vt-' + fx); window.__sbKick?.(); });
     sfx('tap');
   };
   return <button className="icon-btn" data-theme-btn onClick={flip} aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'} title={dark ? 'Açık tema' : 'Koyu tema'}><Icon n={dark ? 'sun' : 'moon'} s={19} /></button>;
