@@ -431,7 +431,9 @@ function ThemeButton() {
     const n = dark ? 'light' : 'dark';
     const R0 = document.documentElement;
     const apply = () => { ls.set('device-theme', n); R0.setAttribute('data-theme', n); flushSync(() => store.set({ deviceTheme: n })); };
-    if (fx === 'none' || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+    // 30.11.2026 iPhone Safari animasyon sürerken üst şeridin rengini okumuyor (geç değişiyordu) → sayfa kaydırılmışsa daire yok, renk anında
+    const iosScrolled = (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && scrollY > 0;
+    if (fx === 'none' || iosScrolled || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); sfx('tap'); return; }
     const r = e.currentTarget.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
     const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     R0.classList.add('vt-lite', 'vt-' + fx);
