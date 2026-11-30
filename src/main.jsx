@@ -335,15 +335,6 @@ function PvBadge() {
 // açılış sayfası: ilk girişte zaten o gelir; başka sayfadan dönünce listede kalınır, sadece Ürünler'deyken tekrar Ürünler'e basınca açılış sayfasına dönülür
 // iPhone alışkanlığı: Ürünler'deyken 1. dokunuş listenin en üstüne kaydırır, en üstteyken 2. dokunuş açılış sayfasına döner
 const navGo = (k) => { if (k === 'katalog' && store.s.tab === 'katalog' && store.s.user?.role === 'public' && store.s.settings?.look?.prodHub && scrollY < 12) { hubSwap(() => store.set({ catalogGo: { hub: true } }), 'l'); return; } go(k); };
-const sbDark = { v: null };
-function sbResample() {
-  const r = document.documentElement;
-  const kick = () => { r.classList.add('sb-re'); void document.body.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('sb-re'))); };
-  // görünüm geçişi (daireden yayılma) bitince bir kez daha: geçiş sırasındaki anlık görüntü okunmuş olabilir
-  // 30.11.2026 (2) 0,75 sn 'çok geç' bulundu → geçiş boyunca sık sık + geçiş biter bitmez (ThemeButton t.finished)
-  requestAnimationFrame(kick); [90, 200, 330, 460].forEach((ms) => setTimeout(kick, ms));
-  window.__sbKick = kick;
-}
 function useTheme() {
   const liteTick = useLowEndProbe();
   const isAdm = useStore((s) => s.user?.role === 'admin');
@@ -401,10 +392,6 @@ function useTheme() {
     // 6.11.2026 gece renkleri (look.night): 'graphite' (VARSAYILAN, yönetim panelinin koyu grafit renkleri) | 'copper' (eski Bakır gece)
     r.classList.toggle('nt-gr', dash && L.night !== 'copper');
     r.classList.toggle('th-apple', !!pub && (L.site || 'apple') === 'apple' && !effDark); // varsayılan Apple açık (5.11.2026, kullanıcı onayı)
-    // 30.11.2026 iPhone Safari (iOS 26) en üstteki şeridin rengini sabit arka plan katmanından (body::before) bir kez okuyup saklıyor →
-    // gece/gündüz değişince kaydırınca eski renk dönüyordu. Tema değişince katmanı bir kare söküp yeniden kurdururuz (Safari yeniden okur).
-    if (sbDark.v !== null && sbDark.v !== effDark) sbResample();
-    sbDark.v = effDark;
     document.title = seoTitle() || S.brand.appName;
   }, [S.brand, dev, pub, L.shopAccent, L.shopPrice, L.bg, L.cardR, L.logoTone, L.logoColor, L.botnav, L.site, L.night, L.width, L.edge, L.boxPat, L.bgFx, L.sound, L.lite, liteTick, isAdm, L.admin, JSON.stringify(L.style || null), JSON.stringify(L.keep || null), JSON.stringify(pk)]);
   // Telefonda yazı seçme / basılı tutma davranışı (Ayarlar > Online mağaza > Mobil dokunma seçenekleri)
@@ -431,9 +418,7 @@ function ThemeButton() {
     const n = dark ? 'light' : 'dark';
     const R0 = document.documentElement;
     const apply = () => { ls.set('device-theme', n); R0.setAttribute('data-theme', n); flushSync(() => store.set({ deviceTheme: n })); };
-    // 30.11.2026 iPhone Safari animasyon sürerken üst şeridin rengini okumuyor (geç değişiyordu) → sayfa kaydırılmışsa daire yok, renk anında
-    const iosScrolled = (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && scrollY > 0;
-    if (fx === 'none' || iosScrolled || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); sfx('tap'); return; }
+    if (fx === 'none' || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
     const r = e.currentTarget.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
     const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     R0.classList.add('vt-lite', 'vt-' + fx);
@@ -442,7 +427,7 @@ function ThemeButton() {
       : fx === 'curtain' ? [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }]
       : [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }];
     t.ready.then(() => R0.animate(kf, { duration: fx === 'fade' ? 420 : 560, easing: 'cubic-bezier(.33, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-    t.finished.finally(() => { R0.classList.remove('vt-lite', 'vt-' + fx); window.__sbKick?.(); });
+    t.finished.finally(() => R0.classList.remove('vt-lite', 'vt-' + fx));
     sfx('tap');
   };
   return <button className="icon-btn" data-theme-btn onClick={flip} aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'} title={dark ? 'Açık tema' : 'Koyu tema'}><Icon n={dark ? 'sun' : 'moon'} s={19} /></button>;
