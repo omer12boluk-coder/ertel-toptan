@@ -335,6 +335,20 @@ function PvBadge() {
 // açılış sayfası: ilk girişte zaten o gelir; başka sayfadan dönünce listede kalınır, sadece Ürünler'deyken tekrar Ürünler'e basınca açılış sayfasına dönülür
 // iPhone alışkanlığı: Ürünler'deyken 1. dokunuş listenin en üstüne kaydırır, en üstteyken 2. dokunuş açılış sayfasına döner
 const navGo = (k) => { if (k === 'katalog' && store.s.tab === 'katalog' && store.s.user?.role === 'public' && store.s.settings?.look?.prodHub && scrollY < 12) { hubSwap(() => store.set({ catalogGo: { hub: true } }), 'l'); return; } go(k); };
+// 30.11.2026 iPhone Safari üst şerit (saat/şarj arkası): şerit sayfa zemininin düz rengi (style.css 'iPhone üst şerit'),
+// gece/gündüz düğmesinde animasyonu beklemeden yeni renge geçer + tema rengi (meta theme-color) iPhone'da sayfa rengiyle aynı.
+const SB_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const SB_META0 = (() => { try { return document.querySelector('meta[name=theme-color]')?.content || ''; } catch { return ''; } })();
+function sbColor(dark, night) { return dark ? (night === 'copper' ? '#121110' : '#0f1012') : '#f5f5f7'; }
+function sbMeta(c) {
+  if (!SB_IOS) return;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c || SB_META0;
+}
+function sbKick() {
+  const r = document.documentElement;
+  r.classList.add('sb-re'); void document.body.offsetHeight;
+  requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('sb-re')));
+}
 function useTheme() {
   const liteTick = useLowEndProbe();
   const isAdm = useStore((s) => s.user?.role === 'admin');
@@ -392,6 +406,7 @@ function useTheme() {
     // 6.11.2026 gece renkleri (look.night): 'graphite' (VARSAYILAN, yönetim panelinin koyu grafit renkleri) | 'copper' (eski Bakır gece)
     r.classList.toggle('nt-gr', dash && L.night !== 'copper');
     r.classList.toggle('th-apple', !!pub && (L.site || 'apple') === 'apple' && !effDark); // varsayılan Apple açık (5.11.2026, kullanıcı onayı)
+    if (pub && (L.site || 'apple') === 'apple' || forced) sbMeta(sbColor(effDark || forced, L.night)); else sbMeta('');
     document.title = seoTitle() || S.brand.appName;
   }, [S.brand, dev, pub, L.shopAccent, L.shopPrice, L.bg, L.cardR, L.logoTone, L.logoColor, L.botnav, L.site, L.night, L.width, L.edge, L.boxPat, L.bgFx, L.sound, L.lite, liteTick, isAdm, L.admin, JSON.stringify(L.style || null), JSON.stringify(L.keep || null), JSON.stringify(pk)]);
   // Telefonda yazı seçme / basılı tutma davranışı (Ayarlar > Online mağaza > Mobil dokunma seçenekleri)
@@ -418,7 +433,11 @@ function ThemeButton() {
     const n = dark ? 'light' : 'dark';
     const R0 = document.documentElement;
     const apply = () => { ls.set('device-theme', n); R0.setAttribute('data-theme', n); flushSync(() => store.set({ deviceTheme: n })); };
-    if (fx === 'none' || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+    // iPhone: üst şerit yeni renge HEMEN geçer (eski sayfanın görüntüsünde de), animasyon bitince sabit kurala döner
+    const sbOn = SB_IOS && (R0.classList.contains('th-apple') || R0.classList.contains('th-dash'));
+    if (sbOn) { const c = sbColor(n === 'dark', S.look?.night); R0.style.setProperty('--sb-c', c); sbMeta(c); sbKick(); }
+    const sbDone = () => { if (!sbOn) return; setTimeout(() => { R0.style.removeProperty('--sb-c'); sbKick(); }, 60); };
+    if (fx === 'none' || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); sbDone(); return; }
     const r = e.currentTarget.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
     const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     R0.classList.add('vt-lite', 'vt-' + fx);
@@ -427,7 +446,7 @@ function ThemeButton() {
       : fx === 'curtain' ? [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }]
       : [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }];
     t.ready.then(() => R0.animate(kf, { duration: fx === 'fade' ? 420 : 560, easing: 'cubic-bezier(.33, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-    t.finished.finally(() => R0.classList.remove('vt-lite', 'vt-' + fx));
+    t.finished.finally(() => { R0.classList.remove('vt-lite', 'vt-' + fx); sbDone(); });
     sfx('tap');
   };
   return <button className="icon-btn" data-theme-btn onClick={flip} aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'} title={dark ? 'Açık tema' : 'Koyu tema'}><Icon n={dark ? 'sun' : 'moon'} s={19} /></button>;
