@@ -614,20 +614,11 @@ function ClosedPage() {
   // site yeniden açılınca (uygulama arka plandan dönünce ayar yenilenir) sayfa kendiliğinden açılır
   useEffect(() => { if (boot === 'closed' && !S.access?.closed) location.reload(); }, [boot, S.access?.closed]);
   useEffect(() => { window.__gateDone?.(); }, []);
-  const ft = S.footer || {};
-  const ph = (ft.phones || []).find((x) => x?.phone)?.phone || S.shop?.phone || '';
-  const wa = (S.shop?.whatsapp || ph).replace(/\D/g, '').replace(/^0/, '90');
   return (
     <div className="closed-pg">
       <div className="closed-in">
-        <img className="closed-logo" src={S.brand.logoWide || LOGO_WIDE} alt={S.shop?.name || 'ERTEL GSM'} />
-        <h1>Kısa bir süreliğine kapalıyız</h1>
-        <p>{(S.access?.closedMsg || '').trim() || 'Sitemizi yeniliyoruz, çok yakında tekrar buradayız.'}</p>
-        {(ph || ft.address) && <div className="closed-ct">
-          {ph && <a className="btn primary" href={'tel:' + ph.replace(/[^\d+]/g, '')}><Icon n="phone" s={17} />{ph}</a>}
-          {wa.length >= 11 && <a className="btn outline" href={'https://wa.me/' + wa} target="_blank" rel="noopener"><Icon n="chat" s={17} />WhatsApp</a>}
-        </div>}
-        {ft.address && <small className="closed-ad">{ft.address}</small>}
+        <h1>Bakım çalışması</h1>
+        <p>{(S.access?.closedMsg || '').trim() || 'Sitemizde bakım çalışması yapılıyor. Kısa süre içinde tekrar hizmetinizdeyiz.'}</p>
       </div>
     </div>
   );

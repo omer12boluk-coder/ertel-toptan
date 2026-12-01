@@ -69,7 +69,7 @@ async function siteClosed() {
   let v = false; try { const S = await doc('settings/public'); v = !!S?.access?.closed; } catch {}
   CLOSED = { at: Date.now(), v }; return v;
 }
-const CLOSED_HTML = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + BRAND + ' · Kısa bir süreliğine kapalıyız</title></head><body style="font:16px/1.5 system-ui,sans-serif;text-align:center;padding:60px 20px"><h1>Kısa bir süreliğine kapalıyız</h1><p>Sitemizi yeniliyoruz, çok yakında tekrar buradayız.</p></body></html>';
+const CLOSED_HTML = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + BRAND + ' · Bakım çalışması</title></head><body style="font:16px/1.5 system-ui,sans-serif;text-align:center;padding:60px 20px"><h1>Bakım çalışması</h1><p>Sitemizde bakım çalışması yapılıyor. Kısa süre içinde tekrar hizmetinizdeyiz.</p></body></html>';
 
 // ---- Toplu dizin: ürünler (kısa), ayarlardan dükkân bilgisi, setler, kategori ayarları
 let MEM = null;
