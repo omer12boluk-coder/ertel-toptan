@@ -617,7 +617,7 @@ function ClosedPage() {
   return (
     <div className="closed-pg">
       <div className="closed-in">
-        <h1>Bakım çalışması</h1>
+        <h1>{(S.access?.closedTitle || '').trim() || 'Bakım çalışması'}</h1>
         <p>{(S.access?.closedMsg || '').trim() || 'Sitemizde bakım çalışması yapılıyor. Kısa süre içinde tekrar hizmetinizdeyiz.'}</p>
       </div>
     </div>

@@ -697,7 +697,7 @@ const SEC_KEYS = {
   katalog: ['catalog.stockMode', 'catalog.lowStock', 'catalog.pageSize', 'catalog.pageSizeM', 'catalog.showInactive', 'catalog.hideOutOfStock', 'catalog.searchTags', 'catalog.showBrand', 'catalog.showDescription'],
   resim: ['catalog.imageThumb', 'catalog.imageLarge'],
   dukkan: ['shop.name', 'shop.hours', 'shop.address', 'shop.phone', 'shop.whatsapp', 'shop.pickupNote'],
-  siparis: ['access.closed', 'access.closedMsg', 'access.publicShop', 'orders.enabled', 'orders.checkoutSoon', 'orders.accountsSoon', 'orders.signup', 'orders.loginGoogle', 'orders.loginFacebook', 'orders.unameReq', 'orders.authUi', 'orders.authSide', 'orders.authLogin', 'orders.authSignup', 'orders.pw2', 'orders.authFx'],
+  siparis: ['access.closed', 'access.closedTitle', 'access.closedMsg', 'access.publicShop', 'orders.enabled', 'orders.checkoutSoon', 'orders.accountsSoon', 'orders.signup', 'orders.loginGoogle', 'orders.loginFacebook', 'orders.unameReq', 'orders.authUi', 'orders.authSide', 'orders.authLogin', 'orders.authSignup', 'orders.pw2', 'orders.authFx'],
   teslimat: ['orders.cargo', 'orders.pickup', 'orders.cargoNote', 'orders.carriers', 'orders.carrierDef'],
   odeme: ['orders.payHavale', 'orders.storeCard', 'orders.inst', 'orders.payCard', 'orders.cardSoon', 'orders.payShop', 'shop.payInfo', 'shop.ibans'],
   sepetlink: ['orders.lcartHours'],
@@ -992,7 +992,8 @@ export function Settings() {
           {/* 1.12.2026 bakım: site müşterilere (mağaza + bayi) kapanır; panel, ürün eşitlemesi ve otomatik işler çalışmaya devam eder */}
           <div className={'closed-set' + (d.access?.closed ? ' on' : '')}>
             <Toggle id="s-closed" label="Siteyi müşterilere kapat (bakım)" hint="Açıkken mağazaya ve bayi girişine gelen herkes sadece 'Bakım çalışması' yazısını görür, sipariş verilemez. Yönetim paneli, ertelgsm.com'dan ürün eşitlemesi ve otomatik işler aynen çalışır. Google'a 'geçici kapalı' denir, sıralama düşmez. Sipariş takip linkleri açık kalır." checked={!!d.access?.closed} onChange={(v) => set('access.closed', v)} />
-            {d.access?.closed && <Field label="Kapalı sayfasındaki yazı" hint="Boş bırakılırsa: 'Sitemizde bakım çalışması yapılıyor. Kısa süre içinde tekrar hizmetinizdeyiz.'"><input id="s-closed-msg" value={d.access?.closedMsg || ''} onChange={(e) => set('access.closedMsg', e.target.value)} placeholder="Sitemizde bakım çalışması yapılıyor. Kısa süre içinde tekrar hizmetinizdeyiz." /></Field>}
+            {d.access?.closed && <Field label="Başlık" hint="Boş bırakılırsa: 'Bakım çalışması'"><input id="s-closed-title" value={d.access?.closedTitle || ''} onChange={(e) => set('access.closedTitle', e.target.value)} placeholder="Bakım çalışması" /></Field>}
+            {d.access?.closed && <Field label="Açıklama" hint="Boş bırakılırsa: 'Sitemizde bakım çalışması yapılıyor. Kısa süre içinde tekrar hizmetinizdeyiz.'"><input id="s-closed-msg" value={d.access?.closedMsg || ''} onChange={(e) => set('access.closedMsg', e.target.value)} placeholder="Sitemizde bakım çalışması yapılıyor. Kısa süre içinde tekrar hizmetinizdeyiz." /></Field>}
           </div>
           <p className="fine">Herkese açık mağaza: <b>{location.host}</b>. Müşteri ürünleri sepete ekler, <b>Sepeti onayla</b> ile teslimat, fatura ve ödeme bilgilerini girip siparişi tamamlar; sipariş <b>Siparişler</b>’e düşer. İsterse üye olur (bilgileri bir dahakine hazır gelir), isterse misafir devam eder. Ayrıca sepeti sadece link olarak WhatsApp’tan da gönderebilir (o liste hiçbir yere kaydedilmez).</p>
           <Toggle id="s-pub" label="Online mağaza açık" checked={d.access.publicShop} onChange={(v) => set('access.publicShop', v)} />
