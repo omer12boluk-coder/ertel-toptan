@@ -1914,6 +1914,8 @@ const againOf = (ex, id) => ({ ok: true, id, no: ex.no, total: ex.total, items: 
 async function placeOrder(req, env, b, ctx) {
   const id = String(b.id || ''); const o = b.order || {};
   if (!/^[A-Za-z0-9]{15,40}$/.test(id)) return { ok: false, error: 'Geçersiz sipariş kimliği' };
+  // 1.12.2026 bakım: panelde 'Siteyi müşterilere kapat' açıkken sipariş alınmaz (açık kalmış eski sekmeden gelse de)
+  if ((await pubSettingsDoc().catch(() => null))?.access?.closed) return { ok: false, code: 'closed', error: 'Mağazamız şu an kısa bir süreliğine kapalı, sipariş alınamıyor' };
   if (!env.FIREBASE_SA && !b.check) return { ok: false, code: 'setup', error: 'Sunucu sipariş anahtarı henüz eklenmemiş' };
   // aşırı kullanım sınırı: aynı bağlantıdan saatte en çok 15 sipariş
   const ip = req.headers.get('CF-Connecting-IP') || 'x'; const kr = 'ord-ip:' + ip + ':' + Math.floor(Date.now() / 3600000);

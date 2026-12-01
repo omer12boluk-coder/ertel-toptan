@@ -683,7 +683,7 @@ const SADE = [
   ['Ürünler', ['katalog', 'kategori', 'setler', 'kalip']],
   ['Bayiler', ['anasayfa', 'kademe', 'talep', 'bayiuye']],
 ];
-const SADE_SHORT = { ekip: 'Kişiler, yetkiler, cihazlar, geçmiş', dukkan: 'Ad, adres, telefon, WhatsApp, saatler', fiyat: 'Toptan indirimi, KDV, kur', siparis: 'Mağaza açık/kapalı, üyelik, giriş', teslimat: 'Kargo, dükkandan teslim, firmalar', odeme: 'Havale, kart, dükkanda ödeme', bildirim: 'Telegram, e-posta, müşteri bildirimleri',
+const SADE_SHORT = { ekip: 'Kişiler, yetkiler, cihazlar, geçmiş', dukkan: 'Ad, adres, telefon, WhatsApp, saatler', fiyat: 'Toptan indirimi, KDV, kur', siparis: 'Siteyi kapat (bakım), mağaza açık/kapalı, üyelik, giriş', teslimat: 'Kargo, dükkandan teslim, firmalar', odeme: 'Havale, kart, dükkanda ödeme', bildirim: 'Telegram, e-posta, müşteri bildirimleri',
   markalar: 'Logolar ve renkler', altbilgi: 'İletişim, sosyal medya, yasal sayfalar', ozellik: 'Paylaş, haber ver, yorumlar…', katalog: 'Stok gösterimi, sayfa başına ürün', kategori: 'Adlar, sıra, gizleme', setler: 'Set fiyatı, yayına al', kalip: 'Telefon modelleri, kalıplar',
   anasayfa: 'Duyurular, bannerlar', kademe: 'İndirim kademeleri', talep: 'Fiyat sor, hazır cevaplar', bayiuye: 'Bayi kendi üye olsun, profil' };
 const SADE_C = ['#2f62d6', '#0b7a52', '#c2410c', '#0e7490', '#b4232a', '#3a3a42', '#a16207', '#1d4ed8'];
@@ -697,7 +697,7 @@ const SEC_KEYS = {
   katalog: ['catalog.stockMode', 'catalog.lowStock', 'catalog.pageSize', 'catalog.pageSizeM', 'catalog.showInactive', 'catalog.hideOutOfStock', 'catalog.searchTags', 'catalog.showBrand', 'catalog.showDescription'],
   resim: ['catalog.imageThumb', 'catalog.imageLarge'],
   dukkan: ['shop.name', 'shop.hours', 'shop.address', 'shop.phone', 'shop.whatsapp', 'shop.pickupNote'],
-  siparis: ['access.publicShop', 'orders.enabled', 'orders.checkoutSoon', 'orders.accountsSoon', 'orders.signup', 'orders.loginGoogle', 'orders.loginFacebook', 'orders.unameReq', 'orders.authUi', 'orders.authSide', 'orders.authLogin', 'orders.authSignup', 'orders.pw2', 'orders.authFx'],
+  siparis: ['access.closed', 'access.closedMsg', 'access.publicShop', 'orders.enabled', 'orders.checkoutSoon', 'orders.accountsSoon', 'orders.signup', 'orders.loginGoogle', 'orders.loginFacebook', 'orders.unameReq', 'orders.authUi', 'orders.authSide', 'orders.authLogin', 'orders.authSignup', 'orders.pw2', 'orders.authFx'],
   teslimat: ['orders.cargo', 'orders.pickup', 'orders.cargoNote', 'orders.carriers', 'orders.carrierDef'],
   odeme: ['orders.payHavale', 'orders.storeCard', 'orders.inst', 'orders.payCard', 'orders.cardSoon', 'orders.payShop', 'shop.payInfo', 'shop.ibans'],
   sepetlink: ['orders.lcartHours'],
@@ -989,6 +989,11 @@ export function Settings() {
         {sec === 'ozellik' && <FeatSettings d={d} set={set} />}
 
         {sec === 'siparis' && <>
+          {/* 1.12.2026 bakım: site müşterilere (mağaza + bayi) kapanır; panel, ürün eşitlemesi ve otomatik işler çalışmaya devam eder */}
+          <div className={'closed-set' + (d.access?.closed ? ' on' : '')}>
+            <Toggle id="s-closed" label="Siteyi müşterilere kapat (bakım)" hint="Açıkken mağazaya ve bayi girişine gelen herkes sadece 'Kısa bir süreliğine kapalıyız' sayfasını görür, sipariş verilemez. Yönetim paneli, ertelgsm.com'dan ürün eşitlemesi ve otomatik işler aynen çalışır. Google'a 'geçici kapalı' denir, sıralama düşmez. Sipariş takip linkleri açık kalır." checked={!!d.access?.closed} onChange={(v) => set('access.closed', v)} />
+            {d.access?.closed && <Field label="Kapalı sayfasındaki yazı" hint="Boş bırakılırsa: 'Sitemizi yeniliyoruz, çok yakında tekrar buradayız.'"><input id="s-closed-msg" value={d.access?.closedMsg || ''} onChange={(e) => set('access.closedMsg', e.target.value)} placeholder="Sitemizi yeniliyoruz, çok yakında tekrar buradayız." /></Field>}
+          </div>
           <p className="fine">Herkese açık mağaza: <b>{location.host}</b>. Müşteri ürünleri sepete ekler, <b>Sepeti onayla</b> ile teslimat, fatura ve ödeme bilgilerini girip siparişi tamamlar; sipariş <b>Siparişler</b>’e düşer. İsterse üye olur (bilgileri bir dahakine hazır gelir), isterse misafir devam eder. Ayrıca sepeti sadece link olarak WhatsApp’tan da gönderebilir (o liste hiçbir yere kaydedilmez).</p>
           <Toggle id="s-pub" label="Online mağaza açık" checked={d.access.publicShop} onChange={(v) => set('access.publicShop', v)} />
           <div className="input-btn"><input id="s-publink" readOnly value={links.shop()} /><button type="button" className="btn sm outline" onClick={() => copyText(links.shop(), 'Mağaza linki kopyalandı')}>Kopyala</button></div>

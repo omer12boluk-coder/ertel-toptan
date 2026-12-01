@@ -11978,3 +11978,18 @@ html.em-bndk[data-theme=dark] .sh-hero::after { content: ""; position: absolute;
 .acct-card .bad-t, .o-card .bad-t { color: var(--bad); font-weight: 600; }
 .acct-card .muted { margin: 0; font-size: 13.5px; }
 .acct-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; vertical-align: 1px; color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+
+/* 1.12.2026 bakım: müşteriye kapalı sayfası (main.jsx ClosedPage) + panelde uyarı şeridi + Ayarlar › Genel kutusu */
+.closed-pg { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: calc(env(safe-area-inset-top, 0px) + 32px) 20px calc(env(safe-area-inset-bottom, 0px) + 32px); background: var(--bg); color: var(--fg); }
+.closed-in { width: 100%; max-width: 460px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.closed-logo { height: 52px; width: auto; max-width: 240px; object-fit: contain; margin-bottom: 18px; }
+.closed-in h1 { margin: 0; font-size: clamp(26px, 6vw, 34px); line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
+.closed-in p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.closed-ct { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.closed-ct .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 18px; text-decoration: none; }
+.closed-ad { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--muted); max-width: 380px; }
+.closed-bar { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 14px; padding: 10px 14px; border: 1px solid color-mix(in oklab, var(--bad) 40%, transparent); border-radius: 12px; background: color-mix(in oklab, var(--bad) 10%, var(--surface)); color: var(--fg); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.closed-bar svg { flex: none; color: var(--bad); }
+.closed-set { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.closed-set.on { border-color: color-mix(in oklab, var(--bad) 45%, transparent); background: color-mix(in oklab, var(--bad) 7%, transparent); }
+[data-theme="dark"] .closed-logo { background: #fff; border-radius: 12px; padding: 8px 12px; height: 68px; }

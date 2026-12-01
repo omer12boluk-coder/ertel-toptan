@@ -61,6 +61,16 @@ const usd = (r) => (Number(r) > 0 ? '$' + Number(r).toFixed(2) : '');
 const strip = (html) => String(html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>|<\/(p|li|div|h\d|tr)>/gi, '\n').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 
+// ---- 1.12.2026 bakım: panelde 'Siteyi müşterilere kapat' açıkken arama motoru botlarına 503 + Retry-After (Google 'geçici'
+// sayar, sıralamayı düşürmez). Ayar 2 dk önbellekte (sadece bot isteklerinde okunur). Panel, sipariş takibi, e-posta işlemleri hariç.
+let CLOSED = null;
+async function siteClosed() {
+  if (CLOSED && Date.now() - CLOSED.at < 120e3) return CLOSED.v;
+  let v = false; try { const S = await doc('settings/public'); v = !!S?.access?.closed; } catch {}
+  CLOSED = { at: Date.now(), v }; return v;
+}
+const CLOSED_HTML = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + BRAND + ' · Kısa bir süreliğine kapalıyız</title></head><body style="font:16px/1.5 system-ui,sans-serif;text-align:center;padding:60px 20px"><h1>Kısa bir süreliğine kapalıyız</h1><p>Sitemizi yeniliyoruz, çok yakında tekrar buradayız.</p></body></html>';
+
 // ---- Toplu dizin: ürünler (kısa), ayarlardan dükkân bilgisi, setler, kategori ayarları
 let MEM = null;
 async function siteIndex(ctx) {
@@ -327,6 +337,9 @@ export default {
     if (url.pathname === '/sitemap.xml') { try { return await sitemap(ctx); } catch (e) { return new Response('sitemap: ' + e.message, { status: 503 }); } }
     const page = await env.ASSETS.fetch(req);
     if (req.method !== 'GET' || !(page.headers.get('content-type') || '').includes('text/html')) return page;
+    if (BOT.test(req.headers.get('user-agent') || '') && !/^\/(admin|siparisformu|islem|(magaza\/)?s\/)/.test(url.pathname) && await siteClosed()) {
+      return new Response(CLOSED_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '3600', 'Cache-Control': 'no-store' } });
+    }
     // asıl adres: /magaza öneki ve sondaki / atılır, sorgu (?q=…) asıl adresin parçası değil
     const path = (url.pathname.replace(/^\/magaza(?=\/|$)/, '') || '/').replace(/(.)\/+$/, '$1');
     const km = /^\/k\/([\w-]{6,60})$/.exec(path);

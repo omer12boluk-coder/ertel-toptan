@@ -126,6 +126,7 @@ export const DEFAULT_SETTINGS = {
   issue: { on: true, perDay: 3, days: 45 },
   access: {
     allowSignup: true,
+    closed: false, closedMsg: '', // 1.12.2026 bakım: true = mağaza + bayi tarafı müşterilere kapalı, sadece /admin açık (main.jsx ClosedPage)
     publicShop: true, // /magaza herkese açık vitrin // bayiler giriş ekranından kendileri üye olabilir; yönetici onaylayınca girebilir
   },
   features: {

@@ -109,6 +109,8 @@ async function boot() {
   if (A.mode !== 'firebase') window.__store = store; // sadece demo: otomatik denemeler için
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - pubAt > 45000 && (!store.s.user || store.s.user.role === 'public')) refreshPub().catch(() => {}); });
   if (!cachedPub) await Promise.race([pubP, new Promise((r) => setTimeout(r, 2500))]);
+  // 1.12.2026 bakım (Ayarlar › Sipariş ve üyelik › 'Siteyi müşterilere kapat'): mağaza + bayi tarafı açılmaz, katalog okunmaz; /admin açık
+  if (closedFor(store.s.settings)) { store.set({ boot: 'closed' }); return; }
   if (ROUTE.landing) { store.set({ boot: 'landing' }); return; }
   if (ROUTE.shop) return bootShop(A);
   if (ADMIN_ROUTE) A.needsSetup().then((v) => store.set({ needsSetup: v })).catch(() => {});
@@ -603,6 +605,33 @@ function FormOnlyShell() {
 // başka sayfaya geçince uygulama adı (site/worker.js x-seo-path etiketi)
 const SEO0 = (() => { try { return { path: document.querySelector('meta[name="x-seo-path"]')?.content || '', title: document.title }; } catch { return {}; } })();
 const seoTitle = () => (SEO0.path && location.pathname === SEO0.path ? SEO0.title : '');
+// 1.12.2026 bakım: kapalıyken açık kalan yerler = yönetim paneli (+ menüsüz form), sipariş takip linki, e-posta işlemleri
+const CLOSED_OPEN = !!(ADMIN_ROUTE || ROUTE.formOnly || ROUTE.orderId || ROUTE.authAction);
+const closedFor = (S) => !CLOSED_OPEN && !!S?.access?.closed;
+function ClosedPage() {
+  const S = useStore((s) => s.settings);
+  const boot = useStore((s) => s.boot);
+  // site yeniden açılınca (uygulama arka plandan dönünce ayar yenilenir) sayfa kendiliğinden açılır
+  useEffect(() => { if (boot === 'closed' && !S.access?.closed) location.reload(); }, [boot, S.access?.closed]);
+  useEffect(() => { window.__gateDone?.(); }, []);
+  const ft = S.footer || {};
+  const ph = (ft.phones || []).find((x) => x?.phone)?.phone || S.shop?.phone || '';
+  const wa = (S.shop?.whatsapp || ph).replace(/\D/g, '').replace(/^0/, '90');
+  return (
+    <div className="closed-pg">
+      <div className="closed-in">
+        <img className="closed-logo" src={S.brand.logoWide || LOGO_WIDE} alt={S.shop?.name || 'ERTEL GSM'} />
+        <h1>Kısa bir süreliğine kapalıyız</h1>
+        <p>{(S.access?.closedMsg || '').trim() || 'Sitemizi yeniliyoruz, çok yakında tekrar buradayız.'}</p>
+        {(ph || ft.address) && <div className="closed-ct">
+          {ph && <a className="btn primary" href={'tel:' + ph.replace(/[^\d+]/g, '')}><Icon n="phone" s={17} />{ph}</a>}
+          {wa.length >= 11 && <a className="btn outline" href={'https://wa.me/' + wa} target="_blank" rel="noopener"><Icon n="chat" s={17} />WhatsApp</a>}
+        </div>}
+        {ft.address && <small className="closed-ad">{ft.address}</small>}
+      </div>
+    </div>
+  );
+}
 function Shell() {
   if (ROUTE.formOnly) return <FormOnlyShell />;
   return <ShellFull />;
@@ -864,6 +893,7 @@ function ShellFull() {
         </div>
       )}
       <main className="main">
+        {admin && S0.access?.closed && <button type="button" className="closed-bar" onClick={() => go('ayarlar')}><Icon n="shield" s={15} /><span><b>Site müşterilere kapalı.</b> Mağaza ve bayi girişi bakım sayfası gösteriyor. Açmak için Ayarlar › Sipariş ve üyelik.</span></button>}
         {tab === 'anasayfa' && !admin && !pub && <HomePage />}
         {tab === 'anasayfa' && admin && <AdminHome />}
         {tab === 'kullanim' && admin && <UsagePage />}
@@ -984,6 +1014,8 @@ function App() {
   // giriş sayfası açıkken mağaza çizilmez (banner/video oynamaz); 'Alışverişe başla'ya basınca çizilir
   const [gate, setGate] = useState(HERO_WANTED ? 'on' : 'off');
   const shell = gate !== 'on';
+  const closed = useStore((s) => s.boot === 'closed' || (s.user?.role !== 'admin' && closedFor(s.settings)));
+  if (closed) return <><ClosedPage /><IntroSplash /></>;
   return (
     <>
       {b === 'loading' && <Splash />}
