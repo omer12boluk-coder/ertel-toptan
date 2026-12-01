@@ -1,5 +1,5 @@
 {
- "tarih": "2026-11-01",
+ "tarih": "2026-12-01",
  "not": "Katalogdaki kalıplarda geçen ama telefon listesinde hiçbir telefona bağlı olmayan işlemci kodları",
  "kodlar": [
   {
@@ -52,7 +52,6 @@
   {
    "kod": "SM5714",
    "kaliplar": [
-    "Amaoe SAM 18 Entegre Kalıbı (Exynos1330 / E8535P / 1380 / E8835P / MT6789V)",
     "Amaoe U-SMG4 Entegre Kalıbı",
     "Amaoe SAM 16 Exynos 1280 / E8825 CPU / A53 / A536"
    ]
@@ -85,7 +84,6 @@
    "kod": "MT8795",
    "kaliplar": [
     "Amaoe U-MTU4 Tablalı Kalıp Seti (MT6889Z / MT6885Z / MT6877V / MT6855V / MT6895Z / MT8795Z / MT6891Z / MT6893Z / RAM556 / RAM496 / MT6983Z)",
-    "Amaoe MQ 5 Quallcom / MTK CPU",
     "Amaoe MU 5 / MT8795Z / 8100-MT6895Z / 900 / 1080-MT6877V / 930-MT6855V / MT6799W / RAM496 / 9000-MT6983Z / MT8176V / MT6799W RAM"
    ]
   },
@@ -93,21 +91,8 @@
    "kod": "MT8781",
    "kaliplar": [
     "Amaoe SAM 22 Entegre Kalıbı",
-    "Amaoe SAM 18 Entegre Kalıbı (Exynos1330 / E8535P / 1380 / E8835P / MT6789V)",
     "Amaoe Xiaomi MT8781(6789V) İşlemci Kalıbı",
     "Amaoe MQ 6 / 6Gen1 SM6450 / 8Gen3 SM8650 / 9200 - MT6985W / MT6781V / 4Gen2 SM4450 / 1050 - MT6879V / BGA496 / MT8781V(6789)"
-   ]
-  },
-  {
-   "kod": "MT8768",
-   "kaliplar": [
-    "Amaoe U-MTU3 Entegre Kalıbı (MT6833V / MT6853V / MT6785V / MT6768V / MT6769V / MT6873V / MT6875V / MT6761V / MT6762V / MT6765V / MT8768V / MT6771V / MT8183V / MT6779V)"
-   ]
-  },
-  {
-   "kod": "MT8183",
-   "kaliplar": [
-    "Amaoe U-MTU3 Entegre Kalıbı (MT6833V / MT6853V / MT6785V / MT6768V / MT6769V / MT6873V / MT6875V / MT6761V / MT6762V / MT6765V / MT8768V / MT6771V / MT8183V / MT6779V)"
    ]
   },
   {
@@ -120,18 +105,6 @@
    "kod": "MT6871",
    "kaliplar": [
     "AMAOE U-MTK 8 MT6886V/MT6878V/MT6835V/MT6781V"
-   ]
-  },
-  {
-   "kod": "MT6866",
-   "kaliplar": [
-    "Amaoe SAM 18 Entegre Kalıbı (Exynos1330 / E8535P / 1380 / E8835P / MT6789V)"
-   ]
-  },
-  {
-   "kod": "MT6858",
-   "kaliplar": [
-    "Amaoe MT6858V Kalıp"
    ]
   },
   {
@@ -343,8 +316,7 @@
    "kod": "MT6186",
    "kaliplar": [
     "Amaoe SAM 22 Entegre Kalıbı",
-    "Amaoe U-MTK7",
-    "Amaoe SAM 18 Entegre Kalıbı (Exynos1330 / E8535P / 1380 / E8835P / MT6789V)"
+    "Amaoe U-MTK7"
    ]
   },
   {
@@ -483,6 +455,7 @@
   {
    "kod": "EX9815",
    "kaliplar": [
+    "Amaoe U-SMU3 Entegre Kalıbı",
     "Amaoe EU 5 Exynos 1080 / Exynos 2100 / Exynos 9815 / Exynos 9609 / Exynos 1080 RAM / Exynos 2100 RAM / Samsung 3830 XGO / Exynos 8895-1703 A21s"
    ]
   },
@@ -496,12 +469,6 @@
    "kod": "E9965",
    "kaliplar": [
     "Amaoe SAM 23 Entegre Kalıbı"
-   ]
-  },
-  {
-   "kod": "E9955",
-   "kaliplar": [
-    "Amaoe U-SMU4 Entegre Kalıbı"
    ]
   }
  ]
